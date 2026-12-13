@@ -7,6 +7,22 @@ LOCAL_PG_DB="${POSTGRES_DB:-knowledge_hub}"
 DUMP_FILE="$(mktemp /tmp/alloydb_omni_data.XXXXXX.sql)"
 trap 'rm -f "$DUMP_FILE"' EXIT
 
+# Ensure target database exists on Cloud AlloyDB before running migrations
+ADMIN_URL="$(python3 -c '
+import sys, urllib.parse as u
+p = u.urlparse(sys.argv[1])
+print(u.urlunparse(p._replace(path="/postgres")))
+' "$CLOUD_DATABASE_URL")"
+TARGET_DB="$(python3 -c '
+import sys, urllib.parse as u
+print(u.urlparse(sys.argv[1]).path.lstrip("/") or "knowledge_hub")
+' "$CLOUD_DATABASE_URL")"
+
+if ! psql "$ADMIN_URL" -tAc "SELECT 1 FROM pg_database WHERE datname='${TARGET_DB}'" | grep -q 1; then
+  echo "[0/4] Creating database '${TARGET_DB}' on Cloud AlloyDB..."
+  psql "$ADMIN_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE \"${TARGET_DB}\";"
+fi
+
 echo "[1/4] Applying identical extensions, schema, and ScaNN index to Cloud AlloyDB..."
 psql "$CLOUD_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/01_extensions.sql
 psql "$CLOUD_DATABASE_URL" -v ON_ERROR_STOP=1 -f db/02_schema.sql

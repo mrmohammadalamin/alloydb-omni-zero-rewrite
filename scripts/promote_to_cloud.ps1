@@ -8,6 +8,19 @@ param(
 $ErrorActionPreference = "Stop"
 $DumpFile = Join-Path $env:TEMP "alloydb_omni_knowledge_data.sql"
 
+$uri = [System.Uri]$CloudDatabaseUrl
+$TargetDb = $uri.AbsolutePath.TrimStart("/")
+if (-not $TargetDb) { $TargetDb = "knowledge_hub" }
+$AdminBuilder = [System.UriBuilder]::new($uri)
+$AdminBuilder.Path = "/postgres"
+$AdminUrl = $AdminBuilder.Uri.AbsoluteUri
+
+$exists = psql "$AdminUrl" -tAc "SELECT 1 FROM pg_database WHERE datname='$TargetDb'"
+if ($exists.Trim() -ne "1") {
+    Write-Host "[0/4] Creating database '$TargetDb' on Cloud AlloyDB..." -ForegroundColor Cyan
+    psql "$AdminUrl" -v ON_ERROR_STOP=1 -c "CREATE DATABASE `"$TargetDb`";"
+}
+
 Write-Host "[1/4] Applying identical extensions, schema, and ScaNN index to Cloud AlloyDB..." -ForegroundColor Cyan
 psql "$CloudDatabaseUrl" -v ON_ERROR_STOP=1 -f db/01_extensions.sql
 psql "$CloudDatabaseUrl" -v ON_ERROR_STOP=1 -f db/02_schema.sql

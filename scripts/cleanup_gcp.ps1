@@ -8,13 +8,16 @@ param(
 
 $ErrorActionPreference = "Continue"
 
-Write-Host "[1/3] Deleting GCE demo VM '$VmName'..." -ForegroundColor Cyan
+Write-Host "[1/4] Deleting GCE demo VM '$VmName'..." -ForegroundColor Cyan
 gcloud compute instances delete $VmName --zone=$Zone --project=$ProjectId --quiet
 
-Write-Host "[2/3] Force-deleting Cloud AlloyDB cluster '$ClusterId' (and its primary instance)..." -ForegroundColor Cyan
+Write-Host "[2/4] Deleting demo UI firewall rule if present..." -ForegroundColor Cyan
+gcloud compute firewall-rules delete allow-alloydb-demo-ui --project=$ProjectId --quiet 2>$null
+
+Write-Host "[3/4] Force-deleting Cloud AlloyDB cluster '$ClusterId' (and its primary instance)..." -ForegroundColor Cyan
 gcloud alloydb clusters delete $ClusterId --region=$Region --force --project=$ProjectId --quiet
 
-Write-Host "[3/3] Verifying zero remaining AlloyDB clusters or demo VMs..." -ForegroundColor Cyan
+Write-Host "[4/4] Verifying zero remaining AlloyDB clusters or demo VMs..." -ForegroundColor Cyan
 gcloud alloydb clusters list --project=$ProjectId
 gcloud compute instances list --project=$ProjectId
 
