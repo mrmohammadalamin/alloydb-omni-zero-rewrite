@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlloyDB Portable AI Hub — Architecture & GCP Mind Map</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: #0b1020; color: #e8eefc; font-family: Inter, system-ui, sans-serif; }
+    .card { background: #131a2e; border: 1px solid #253052; }
+  </style>
+</head>
+<body class="p-6">
+  <div class="max-w-5xl mx-auto space-y-5">
+    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-[#253052] pb-4">
+      <div>
+        <h1 class="text-xl font-bold">AlloyDB Omni &rarr; Google Cloud AlloyDB Architecture &amp; GCP Mind Map</h1>
+        <p class="text-sm text-[#98a6cc]">Project: <code class="text-[#9fc0ff]">my-project-45563-tpusprint</code> &bull; Zero-Rewrite Workflow</p>
+      </div>
+      <span class="text-xs px-3 py-1 rounded-full bg-[#192442] border border-[#2f4275] text-[#9fc0ff]">Local Offline &harr; Cloud AlloyDB</span>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-4">
+      <div class="card rounded-xl p-4 space-y-2">
+        <h2 class="font-semibold text-sm text-[#84f2b3]">1. Local Offline Stack (Docker Compose)</h2>
+        <ul class="text-xs text-[#c7d3f5] space-y-1 list-disc pl-4">
+          <li><strong>AlloyDB Omni:</strong> <code>google/alloydbomni:16.4.0</code> (<code>vector</code>, <code>alloydb_scann</code>, <code>google_ml_integration</code>, <code>google_columnar_engine</code>)</li>
+          <li><strong>Ollama:</strong> <code>nomic-embed-text</code> (768 dimensions, 100% offline)</li>
+          <li><strong>App:</strong> FastAPI + pure <code>psycopg2</code> on <code>:8000</code></li>
+        </ul>
+      </div>
+      <div class="card rounded-xl p-4 space-y-2">
+        <h2 class="font-semibold text-sm text-[#9fc0ff]">2. Managed Cloud Stack (my-project-45563-tpusprint)</h2>
+        <ul class="text-xs text-[#c7d3f5] space-y-1 list-disc pl-4">
+          <li><strong>VPC PSA Peering:</strong> <code>default</code> network + <code>/16</code> peering range</li>
+          <li><strong>Cloud AlloyDB (Zonal):</strong> 2 vCPU, 16 GB RAM (~$0.315/hr)</li>
+          <li><strong>Vertex AI:</strong> <code>text-embedding-004</code> (768 dimensions via IAM)</li>
+          <li><strong>Auth Proxy + GCE Runner:</strong> <code>e2-standard-2</code> (~$0.07/hr)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card rounded-xl p-4">
+      <h2 class="font-semibold text-sm mb-2">3. Zero-Rewrite Promotion Contract</h2>
+      <p class="text-xs text-[#c7d3f5]">Both environments expose <code>public.generate_embedding(TEXT) RETURNS vector(768)</code>. Only <code>db/env/bootstrap_local.sql</code> vs <code>bootstrap_cloud.sql</code> and <code>DATABASE_URL</code> change.</p>
+    </div>
+  </div>
+</body>
+</html>

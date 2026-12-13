@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.local.example
+!.env.cloud.example
+
+# Temporary dumps & OS files
+*.dump
+*.bak
+.DS_Store
+Thumbs.db

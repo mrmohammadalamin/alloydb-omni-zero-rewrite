@@ -1,0 +1,53 @@
+services:
+  alloydb-omni:
+    image: google/alloydbomni:16.4.0
+    container_name: alloydb-omni-local
+    restart: unless-stopped
+    shm_size: 1gb
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-alloydb_local_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-knowledge_hub}
+    ports:
+      - "${PGPORT:-5432}:5432"
+    volumes:
+      - alloydb_omni_data:/var/lib/postgresql/data
+      - ./db:/workspace/db:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-knowledge_hub}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: alloydb-local-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  app:
+    build:
+      context: ./app
+    container_name: alloydb-portable-app
+    restart: unless-stopped
+    depends_on:
+      alloydb-omni:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-alloydb_local_pass}@alloydb-omni:5432/${POSTGRES_DB:-knowledge_hub}
+      ENV_LABEL: ${ENV_LABEL:-Local AlloyDB Omni (Offline)}
+      PORT: "8000"
+    ports:
+      - "8000:8000"
+
+volumes:
+  alloydb_omni_data:
+  ollama_models:

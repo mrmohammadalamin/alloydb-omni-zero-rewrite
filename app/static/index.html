@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlloyDB Portable AI Hub — Local Omni to Cloud AlloyDB</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --border: #253052;
+      --text: #e8eefc;
+      --muted: #98a6cc;
+      --accent: #4f8cff;
+      --ok: #2bd576;
+      --warn: #ffb020;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 24px;
+    }
+    h1 { font-size: 1.45rem; margin: 0; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .badge {
+      padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      background: rgba(79,140,255,0.16); color: #9fc0ff; border: 1px solid rgba(79,140,255,0.35);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+    }
+    .card h2 { font-size: 1.05rem; margin: 0 0 12px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .pill {
+      font-size: 0.78rem; padding: 4px 10px; border-radius: 8px;
+      background: rgba(43,213,118,0.14); color: #84f2b3; border: 1px solid rgba(43,213,118,0.3);
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    input, select, textarea, button {
+      font: inherit; border-radius: 8px; border: 1px solid var(--border);
+      background: #0d1324; color: var(--text); padding: 9px 12px;
+    }
+    input, textarea { width: 100%; }
+    button {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+      font-weight: 600; cursor: pointer;
+    }
+    button.secondary { background: transparent; border-color: var(--border); color: var(--text); }
+    button:hover { opacity: 0.92; }
+    .result {
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px;
+      background: rgba(255,255,255,0.02);
+    }
+    .result-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+    .meta { color: var(--muted); font-size: 0.82rem; margin: 4px 0 6px; }
+    pre {
+      margin: 8px 0 0; padding: 12px; border-radius: 8px; background: #070b16;
+      border: 1px solid var(--border); overflow-x: auto; font-size: 0.8rem; color: #b7c8f7;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>AlloyDB Portable AI Hub</h1>
+        <div class="sub">Zero-rewrite workflow: Local AlloyDB Omni (Docker + Ollama) &rarr; Managed Cloud AlloyDB (Vertex AI)</div>
+      </div>
+      <div class="badge" id="envBadge">Connecting...</div>
+    </header>
+
+    <div class="card" style="margin-bottom: 18px;">
+      <h2>1. Live Database Parity Status</h2>
+      <div id="statusDetails" class="meta">Checking PostgreSQL engine &amp; extensions...</div>
+      <div id="extensionPills" class="pills"></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>2. Hybrid Vector Search (ScaNN + SQL)</h2>
+        <div class="row">
+          <input id="searchInput" value="how to run vector search offline without cloud bills" placeholder="Ask a semantic question..." />
+        </div>
+        <div class="row">
+          <select id="categoryFilter">
+            <option value="">All Categories</option>
+            <option value="ai-search">ai-search</option>
+            <option value="architecture">architecture</option>
+            <option value="analytics">analytics</option>
+            <option value="migration">migration</option>
+            <option value="security">security</option>
+          </select>
+          <select id="regionFilter">
+            <option value="">All Regions</option>
+            <option value="global">global</option>
+            <option value="us-east">us-east</option>
+            <option value="us-west">us-west</option>
+            <option value="eu-west">eu-west</option>
+            <option value="apac">apac</option>
+          </select>
+          <button onclick="runSearch()">Search</button>
+          <button class="secondary" onclick="showExplain()">EXPLAIN</button>
+        </div>
+        <div id="searchResults"></div>
+        <pre id="explainOutput" style="display:none;"></pre>
+      </div>
+
+      <div class="card">
+        <h2>3. Ingest Article (In-DB Embedding)</h2>
+        <div class="row"><input id="slug" placeholder="slug (e.g. my-local-test)" /></div>
+        <div class="row"><input id="title" placeholder="Article title" /></div>
+        <div class="row">
+          <select id="newCategory">
+            <option value="ai-search">ai-search</option>
+            <option value="architecture">architecture</option>
+            <option value="analytics">analytics</option>
+            <option value="migration">migration</option>
+            <option value="security">security</option>
+          </select>
+          <input id="newRegion" value="global" placeholder="region" style="max-width:130px;" />
+        </div>
+        <div class="row"><textarea id="content" rows="3" placeholder="Content to embed inside AlloyDB via public.generate_embedding()..."></textarea></div>
+        <button onclick="createArticle()">Save &amp; Embed in SQL</button>
+        <div id="ingestStatus" class="meta" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <h2 style="margin:0;">4. HTAP Columnar Analytics Rollup</h2>
+        <button class="secondary" onclick="loadAnalytics()">Refresh</button>
+      </div>
+      <div id="analyticsTable" style="margin-top: 12px;"></div>
+      <pre id="analyticsPlan"></pre>
+    </div>
+  </div>
+
+  <script>
+    async function loadStatus() {
+      const res = await fetch('/api/health');
+      const data = await res.json();
+      if (!res.ok) {
+        document.getElementById('envBadge').textContent = 'DB Disconnected';
+        document.getElementById('statusDetails').textContent = data.detail || 'Error';
+        return;
+      }
+      document.getElementById('envBadge').textContent = data.env_label;
+      document.getElementById('statusDetails').textContent =
+        `${data.pg_version.split(' on ')[0]} | Articles: ${data.embedded_articles}/${data.total_articles} embedded | Columnar Engine: ${data.columnar_enabled} | ScaNN Index: ${data.scann_index ? data.scann_index.indexname : 'missing'}`;
+      const pills = document.getElementById('extensionPills');
+      pills.innerHTML = data.extensions.map(e => `<span class="pill">${e.extname} v${e.extversion}</span>`).join('');
+    }
+
+    async function runSearch() {
+      const q = encodeURIComponent(document.getElementById('searchInput').value);
+      const cat = encodeURIComponent(document.getElementById('categoryFilter').value);
+      const reg = encodeURIComponent(document.getElementById('regionFilter').value);
+      const res = await fetch(`/api/search?q=${q}&category=${cat}&region=${reg}&limit=5`);
+      const data = await res.json();
+      const el = document.getElementById('searchResults');
+      if (!res.ok) {
+        el.innerHTML = `<div class="meta">${data.detail}</div>`;
+        return;
+      }
+      el.innerHTML = data.results.map(r => `
+        <div class="result">
+          <div class="result-head"><span>${r.title}</span><span>sim: ${r.similarity}</span></div>
+          <div class="meta">${r.category} &bull; ${r.region} &bull; priority ${r.priority_score}</div>
+          <div>${r.content}</div>
+        </div>
+      `).join('');
+    }
+
+    async function showExplain() {
+      const q = encodeURIComponent(document.getElementById('searchInput').value);
+      const res = await fetch(`/api/explain?q=${q}`);
+      const data = await res.json();
+      const pre = document.getElementById('explainOutput');
+      pre.style.display = 'block';
+      pre.textContent = (data.plan || [data.detail]).join('\n');
+    }
+
+    async function createArticle() {
+      const status = document.getElementById('ingestStatus');
+      status.textContent = 'Embedding in database...';
+      const res = await fetch('/api/articles', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          slug: document.getElementById('slug').value,
+          title: document.getElementById('title').value,
+          category: document.getElementById('newCategory').value,
+          region: document.getElementById('newRegion').value,
+          priority_score: 90,
+          content: document.getElementById('content').value
+        })
+      });
+      const data = await res.json();
+      status.textContent = res.ok
+        ? `Saved "${data.article.title}" (has_embedding=${data.article.has_embedding})`
+        : `Error: ${data.detail}`;
+      if (res.ok) { loadStatus(); loadAnalytics(); }
+    }
+
+    async function loadAnalytics() {
+      const res = await fetch('/api/analytics');
+      const data = await res.json();
+      if (!res.ok) return;
+      document.getElementById('analyticsTable').innerHTML = `
+        <table>
+          <thead><tr><th>Category</th><th>Articles</th><th>Total Views</th><th>Avg Priority</th><th>Avg Resolution (min)</th></tr></thead>
+          <tbody>
+            ${data.breakdown.map(b => `
+              <tr><td>${b.category}</td><td>${b.article_count}</td><td>${b.total_views}</td><td>${b.avg_priority}</td><td>${b.avg_resolution_mins}</td></tr>
+            `).join('')}
+          </tbody>
+        </table>`;
+      document.getElementById('analyticsPlan').textContent = (data.plan || []).join('\n');
+    }
+
+    loadStatus();
+    runSearch();
+    loadAnalytics();
+  </script>
+</body>
+</html>
