@@ -14,6 +14,8 @@ done
 
 echo "[3/6] Enabling extensions & columnar engine flag..."
 docker exec -i alloydb-omni-local psql -U "$PG_USER" -d "$PG_DB" -v ON_ERROR_STOP=1 -f /workspace/db/01_extensions.sql
+docker exec alloydb-omni-local psql -U "$PG_USER" -d "$PG_DB" -v ON_ERROR_STOP=1 -c "ALTER SYSTEM SET google_columnar_engine.enabled = 'on';"
+docker exec alloydb-omni-local psql -U "$PG_USER" -d "$PG_DB" -v ON_ERROR_STOP=1 -c "ALTER SYSTEM SET google_ml_integration.request_timeout_in_seconds = 600;"
 
 echo "[4/6] Restarting AlloyDB Omni so system flags take effect..."
 docker restart alloydb-omni-local >/dev/null
