@@ -11,8 +11,10 @@ venv/
 !.env.local.example
 !.env.cloud.example
 
-# Temporary dumps & OS files
+# Temporary dumps, OS files & duplicate local video drafts
 *.dump
 *.bak
 .DS_Store
 Thumbs.db
+alloydb_sprint.mp4
+demo/alloydb_sprint_demo.mp4

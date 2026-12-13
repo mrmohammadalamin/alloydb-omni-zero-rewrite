@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlloyDB Solution Architect — Interactive Animated Workflow</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0b1020;
+      --card: #131a2e;
+      --border: #253052;
+      --foreground: #e8eefc;
+      --muted-foreground: #98a6cc;
+      --primary: #4f8cff;
+      --primary-foreground: #ffffff;
+      --success: #2bd576;
+      --warning: #ffb020;
+      --chart-1: #4f8cff;
+      --chart-2: #38bdf8;
+      --chart-3: #a78bfa;
+      --chart-4: #f472b6;
+    }
+    @keyframes dashFlow { to { stroke-dashoffset: -28; } }
+    @keyframes pulseRing {
+      0%, 100% { stroke-opacity: 0.95; stroke-width: 2.5; }
+      50% { stroke-opacity: 0.35; stroke-width: 5; }
+    }
+    .edge-active { stroke-dasharray: 8 6; animation: dashFlow 0.7s linear infinite; }
+    .node-pulse { animation: pulseRing 1.3s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-0 m-0 font-sans">
+  <div class="max-w-6xl mx-auto p-4 sm:p-6 space-y-4 min-w-0">
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight">Technical Solution Architecture: Live Animated Workflow</h1>
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] font-mono">my-project-45563-tpusprint</span>
+        </div>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">Select a runtime flow and press Play (or step through manually) to trace protocols, ports, SQL calls, and vector payloads.</p>
+      </div>
+      <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap bg-[var(--card)] p-1 rounded-lg border border-[var(--border)]">
+        <button id="flow-local" onclick="selectFlow('local')" class="px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">1. Local Offline (Omni + Ollama)</button>
+        <button id="flow-promote" onclick="selectFlow('promote')" class="px-3 py-1.5 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">2. Zero-Rewrite Promotion</button>
+        <button id="flow-cloud" onclick="selectFlow('cloud')" class="px-3 py-1.5 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">3. Cloud AlloyDB (Vertex AI)</button>
+      </div>
+    </header>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+      <div class="flex items-center gap-2">
+        <button id="btn-play" onclick="togglePlay()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Pause</button>
+        <button onclick="stepMove(-1)" class="px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">&larr; Prev</button>
+        <button onclick="stepMove(1)" class="px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">Next &rarr;</button>
+        <select id="speed-select" onchange="updateSpeed()" class="px-2 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+          <option value="3200">0.75x</option>
+          <option value="2200" selected>1x</option>
+          <option value="1200">1.8x</option>
+        </select>
+      </div>
+      <div id="step-pills" class="flex flex-wrap items-center gap-1.5"></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+      <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 overflow-x-auto">
+        <svg id="arch-svg" viewBox="0 0 820 520" class="w-full min-w-[660px] h-auto select-none">
+          <rect x="14" y="14" width="792" height="92" rx="12" fill="var(--background)" stroke="var(--border)" stroke-width="1" />
+          <text x="28" y="34" fill="var(--muted-foreground)" font-size="11" font-weight="600">TIER 1: CLIENT &amp; PORTABLE APPLICATION LAYER (ZERO CLOUD SDKs)</text>
+          <rect x="14" y="122" width="388" height="384" rx="12" fill="var(--background)" stroke="var(--border)" stroke-width="1" />
+          <text x="28" y="144" fill="var(--success)" font-size="11" font-weight="600">LOCAL OFFLINE ENV (DOCKER COMPOSE)</text>
+          <rect x="418" y="122" width="388" height="384" rx="12" fill="var(--background)" stroke="var(--border)" stroke-width="1" />
+          <text x="432" y="144" fill="var(--primary)" font-size="11" font-weight="600">MANAGED GCP ENV (my-project-45563-tpusprint)</text>
+          <g id="edges-layer"></g>
+          <g id="nodes-layer"></g>
+          <g id="packet-layer"></g>
+        </svg>
+      </div>
+
+      <aside class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span id="insp-badge" class="text-xs px-2.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--background)] font-mono text-[var(--primary)]">STEP 1 / 6</span>
+          <span id="insp-proto" class="text-xs font-mono text-[var(--muted-foreground)]">HTTP / JSON</span>
+        </div>
+        <h2 id="insp-title" class="text-base font-semibold">Loading...</h2>
+        <p id="insp-desc" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 space-y-1">
+          <div class="text-xs font-semibold text-[var(--foreground)]">Active Hop</div>
+          <div id="insp-hop" class="text-xs font-mono text-[var(--muted-foreground)]"></div>
+        </div>
+        <div>
+          <div class="text-xs font-medium mb-1">Exact Payload / SQL / Command</div>
+          <pre id="insp-code" class="text-xs p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] overflow-x-auto font-mono leading-relaxed whitespace-pre-wrap"></pre>
+        </div>
+        <div class="pt-2 border-t border-[var(--border)] space-y-1">
+          <div class="text-xs font-medium">Architectural Guarantee</div>
+          <div id="insp-guarantee" class="text-xs text-[var(--muted-foreground)]"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const NODES = {
+      browser:   { x: 150, y: 72,  w: 170, h: 46, label: "Browser / Demo UI", sub: "http://...:8000 | :8001", color: "var(--chart-1)" },
+      app:       { x: 460, y: 72,  w: 220, h: 46, label: "FastAPI + Pure psycopg2", sub: "DATABASE_URL switch only", color: "var(--primary)" },
+      cli:       { x: 705, y: 72,  w: 165, h: 46, label: "Promotion Tooling", sub: "pg_dump / psql / parity", color: "var(--warning)" },
+      omni:      { x: 208, y: 205, w: 260, h: 58, label: "AlloyDB Omni (PG 16.14)", sub: "ScaNN + Columnar + google_ml", color: "var(--success)" },
+      mlagent:   { x: 208, y: 315, w: 260, h: 52, label: "ml_agent_omni.par Sidecar", sub: "network_mode: service:omni :10000", color: "var(--chart-2)" },
+      ollama:    { x: 208, y: 428, w: 260, h: 56, label: "Ollama Local Model Server", sub: "nomic-embed-text (768-dim offline)", color: "var(--chart-3)" },
+      proxy:     { x: 612, y: 205, w: 260, h: 52, label: "Auth Proxy / TLS (:5432)", sub: "VPC PSA Peering (10.41.110.2)", color: "var(--warning)" },
+      cloud:     { x: 612, y: 315, w: 260, h: 58, label: "Cloud AlloyDB (PG 16.15)", sub: "2 vCPU Zonal | ScaNN + Columnar", color: "var(--primary)" },
+      vertex:    { x: 612, y: 428, w: 260, h: 56, label: "Vertex AI (text-embedding-004)", sub: "IAM roles/aiplatform.user (768-dim)", color: "var(--chart-4)" }
+    };
+    const EDGES = {
+      e_ui_app:       { from: "browser", to: "app",     label: "HTTP :8000" },
+      e_app_omni:     { from: "app",     to: "omni",    label: "psycopg2 :5432" },
+      e_omni_ml:      { from: "omni",    to: "mlagent", label: "gRPC 127.0.0.1:10000" },
+      e_ml_ollama:    { from: "mlagent", to: "ollama",  label: "POST /api/embeddings" },
+      e_omni_app:     { from: "omni",    to: "app",     label: "Ranked Rows + Plan" },
+      e_omni_cli:     { from: "omni",    to: "cli",     label: "pg_dump vector(768)" },
+      e_cli_proxy:    { from: "cli",     to: "proxy",   label: "psql DDL + Restore" },
+      e_proxy_cloud:  { from: "proxy",   to: "cloud",   label: "TLS Private IP" },
+      e_cli_omni:     { from: "cli",     to: "omni",    label: "verify_parity.py" },
+      e_app_proxy:    { from: "app",     to: "proxy",   label: "psycopg2 SSL :5432" },
+      e_cloud_vertex: { from: "cloud",   to: "vertex",  label: "IAM gRPC / HTTPS" },
+      e_cloud_app:    { from: "cloud",   to: "app",     label: "Ranked Rows + Plan" }
+    };
+    const FLOWS = {
+      local: {
+        guarantee: "Runs 100% offline inside Docker Compose with identical extensions (vector, alloydb_scann, google_ml_integration) and 768-dim vectors.",
+        steps: [
+          { title: "User Submits Semantic Search or Ingest", proto: "HTTP / JSON", nodes: ["browser", "app"], edge: "e_ui_app", hop: "Browser Demo UI -> FastAPI (:8000)", desc: "The browser sends a standard REST request (/api/search or /api/articles) to FastAPI.", code: "GET /api/search?q=avoid+cloud+bills&category=ai-search&limit=5" },
+          { title: "Pure psycopg2 Executes Portable SQL", proto: "PostgreSQL Wire :5432", nodes: ["app", "omni"], edge: "e_app_omni", hop: "FastAPI (app/db.py) -> AlloyDB Omni (:5432)", desc: "FastAPI calls public.generate_embedding(%s) and filters with standard SQL predicates.", code: "SELECT id, title, 1 - (embedding <=> public.generate_embedding($1)) AS sim\nFROM knowledge_articles WHERE category = $2\nORDER BY embedding <=> public.generate_embedding($1) LIMIT 5;" },
+          { title: "google_ml_integration Routes to Omni Sidecar", proto: "gRPC 127.0.0.1:10000", nodes: ["omni", "mlagent"], edge: "e_omni_ml", hop: "AlloyDB Omni -> ml_agent_omni.par (:10000)", desc: "With optimized_ml_agent='off', AlloyDB Omni sends the transformed JSON payload to ml_agent_omni.par.", code: "ALTER SYSTEM SET google_ml_integration.optimized_ml_agent = 'off';\n-- Input transform: {\"model\":\"nomic-embed-text\",\"prompt\":input_text}" },
+          { title: "Ollama Computes 768-Dim Embedding Offline", proto: "HTTP /api/embeddings", nodes: ["mlagent", "ollama"], edge: "e_ml_ollama", hop: "ml_agent_omni.par -> Ollama (:11434)", desc: "Local Ollama embeds the text using nomic-embed-text and returns 768 floats offline.", code: "POST http://ollama:11434/api/embeddings\n{\"model\": \"nomic-embed-text\", \"prompt\": \"avoid cloud bills\"}\n-> {\"embedding\": [0.012, -0.044, ... (768 floats)]}" },
+          { title: "ScaNN Vector Ranking + Columnar HTAP", proto: "In-Engine Execution", nodes: ["omni"], edge: null, hop: "AlloyDB Omni (ScaNN + Columnar Engine)", desc: "AlloyDB Omni ranks rows via ScaNN cosine distance (<=>) and aggregates analytics via Columnar Engine.", code: "CREATE INDEX idx_knowledge_articles_scann\n  ON knowledge_articles USING scann (embedding cosine) WITH (mode = 'AUTO');" },
+          { title: "Ranked Results Returned to UI", proto: "JSON Response", nodes: ["omni", "app", "browser"], edge: "e_omni_app", hop: "AlloyDB Omni -> FastAPI -> Browser UI", desc: "FastAPI returns similarity scores, metadata, and EXPLAIN plans to the browser.", code: "{\"query\": \"avoid cloud bills\", \"count\": 5}" }
+        ]
+      },
+      promote: {
+        guarantee: "Zero schema or query rewrites: pg_dump exports precomputed vector(768) columns directly, while bootstrap_cloud.sql swaps only the model backend.",
+        steps: [
+          { title: "Apply Identical DDL (01-03 SQL) to Cloud", proto: "psql over TLS", nodes: ["cli", "proxy", "cloud"], edge: "e_cli_proxy", hop: "promote_to_cloud -> Cloud AlloyDB", desc: "01_extensions.sql, 02_schema.sql, and 03_indexes.sql run unmodified against Cloud AlloyDB.", code: "psql \"$CLOUD_URL\" -f db/01_extensions.sql\npsql \"$CLOUD_URL\" -f db/02_schema.sql\npsql \"$CLOUD_URL\" -f db/03_indexes.sql" },
+          { title: "Swap Only the ML Endpoint Binding", proto: "SQL Function Replace", nodes: ["cli", "cloud"], edge: "e_proxy_cloud", hop: "db/env/bootstrap_cloud.sql -> Cloud AlloyDB", desc: "bootstrap_cloud.sql keeps public.generate_embedding(TEXT) identical while pointing to Vertex AI.", code: "CREATE OR REPLACE FUNCTION public.generate_embedding(input_text TEXT)\nRETURNS vector(768) LANGUAGE SQL AS $$\n  SELECT google_ml.embedding('text-embedding-004', input_text)::vector(768);\n$$;" },
+          { title: "Export Local Data & Vectors via pg_dump", proto: "Standard PostgreSQL Dump", nodes: ["omni", "cli"], edge: "e_omni_cli", hop: "AlloyDB Omni -> pg_dump", desc: "pg_dump exports rows including precomputed vector(768) embeddings.", code: "docker exec alloydb-omni-local pg_dump -U postgres -d knowledge_hub --data-only --column-inserts --on-conflict-do-nothing --table=knowledge_articles" },
+          { title: "Restore Rows & Update Planner Stats", proto: "psql Restore + ANALYZE", nodes: ["cli", "proxy", "cloud"], edge: "e_cli_proxy", hop: "pg_dump file -> Cloud AlloyDB", desc: "Rows restore into Cloud AlloyDB and ANALYZE updates planner statistics.", code: "psql \"$CLOUD_URL\" -f dump.sql && psql \"$CLOUD_URL\" -c \"ANALYZE knowledge_articles;\"" },
+          { title: "Verify Side-by-Side Parity Automatically", proto: "verify_parity.py", nodes: ["cli", "omni", "cloud"], edge: "e_cli_omni", hop: "verify_parity.py -> Local & Cloud", desc: "verify_parity.py confirms matching extensions, 768-dim vectors, and top-3 search hits.", code: "Extensions Match : True\nDimensions Match : True" }
+        ]
+      },
+      cloud: {
+        guarantee: "The exact same FastAPI container image runs unchanged—only DATABASE_URL points to Cloud AlloyDB.",
+        steps: [
+          { title: "Browser Hits Identical App on Port :8001", proto: "HTTP / JSON", nodes: ["browser", "app"], edge: "e_ui_app", hop: "Browser UI -> FastAPI (:8001)", desc: "Identical container image configured solely via DATABASE_URL.", code: "DATABASE_URL=postgresql://postgres:***@10.41.110.2:5432/knowledge_hub?sslmode=require" },
+          { title: "Encrypted Connection via VPC PSA / Auth Proxy", proto: "PostgreSQL SSL :5432", nodes: ["app", "proxy", "cloud"], edge: "e_app_proxy", hop: "FastAPI -> Private IP (10.41.110.2:5432)", desc: "Traffic flows over VPC Private Services Access peering with zero public DB IP.", code: "gcloud services vpc-peerings connect --service=servicenetworking.googleapis.com --ranges=alloydb-psa-range" },
+          { title: "Cloud AlloyDB Invokes Vertex AI Over IAM", proto: "IAM -> Vertex AI", nodes: ["cloud", "vertex"], edge: "e_cloud_vertex", hop: "Cloud AlloyDB -> Vertex AI text-embedding-004", desc: "AlloyDB Service Agent calls text-embedding-004 using roles/aiplatform.user.", code: "SELECT google_ml.embedding('text-embedding-004', 'offline scann vector search')::vector(768);" },
+          { title: "ScaNN Cosine Ranking + Columnar Acceleration", proto: "In-Engine Execution", nodes: ["cloud"], edge: null, hop: "Managed Cloud AlloyDB (2 vCPU Zonal, PG 16.15)", desc: "Cloud AlloyDB executes the exact same cosine <=> and columnar queries.", code: "Top 3 Hits: scann-vector-indexing (0.5846), alloydb-omni-offline-dev (0.5187)" },
+          { title: "Identical JSON Response Returned", proto: "JSON Response", nodes: ["cloud", "app", "browser"], edge: "e_cloud_app", hop: "Cloud AlloyDB -> FastAPI -> Browser UI", desc: "The browser displays the exact same UI card structure and analytics.", code: "{\"status\": \"ok\", \"env_label\": \"Google Cloud AlloyDB (Managed - Vertex AI)\"}" }
+        ]
+      }
+    };
+    let currentFlow = "local", stepIdx = 0, playing = true, timer = null, speedMs = 2200;
+    function renderDiagram() {
+      const flow = FLOWS[currentFlow], step = flow.steps[stepIdx], activeNodes = new Set(step.nodes);
+      let edgesHtml = "";
+      Object.entries(EDGES).forEach(([id, e]) => {
+        const a = NODES[e.from], b = NODES[e.to], isActive = step.edge === id;
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        edgesHtml += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${isActive ? 'var(--primary)' : 'var(--border)'}" stroke-width="${isActive ? 2.8 : 1.3}" opacity="${isActive ? 1 : 0.45}" class="${isActive ? 'edge-active' : ''}" />`;
+        if (isActive) edgesHtml += `<rect x="${mx - 62}" y="${my - 11}" width="124" height="20" rx="6" fill="var(--card)" stroke="var(--primary)" stroke-width="1" /><text x="${mx}" y="${my + 3}" text-anchor="middle" fill="var(--foreground)" font-size="11" font-weight="600">${e.label}</text>`;
+      });
+      document.getElementById("edges-layer").innerHTML = edgesHtml;
+      let nodesHtml = "";
+      Object.entries(NODES).forEach(([id, n]) => {
+        const isActive = activeNodes.has(id), rx = n.x - n.w / 2, ry = n.y - n.h / 2;
+        nodesHtml += `<g style="cursor:pointer" opacity="${isActive ? 1 : 0.48}" onclick="jumpToNode('${id}')"><rect x="${rx}" y="${ry}" width="${n.w}" height="${n.h}" rx="10" fill="var(--card)" stroke="${isActive ? 'var(--primary)' : n.color}" stroke-width="${isActive ? 2.5 : 1.4}" class="${isActive ? 'node-pulse' : ''}" /><text x="${n.x}" y="${n.y - 3}" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">${n.label}</text><text x="${n.x}" y="${n.y + 13}" text-anchor="middle" fill="var(--muted-foreground)" font-size="11">${n.sub}</text></g>`;
+      });
+      document.getElementById("nodes-layer").innerHTML = nodesHtml;
+      const pktG = document.getElementById("packet-layer");
+      if (step.edge) {
+        const e = EDGES[step.edge], a = NODES[e.from], b = NODES[e.to];
+        pktG.innerHTML = `<circle r="6" fill="var(--primary)"><animateMotion dur="1.1s" repeatCount="indefinite" path="M ${a.x} ${a.y} L ${b.x} ${b.y}" /></circle><circle r="10" fill="none" stroke="var(--primary)" stroke-width="1.5" opacity="0.55"><animateMotion dur="1.1s" repeatCount="indefinite" path="M ${a.x} ${a.y} L ${b.x} ${b.y}" /></circle>`;
+      } else pktG.innerHTML = "";
+      document.getElementById("insp-badge").textContent = `STEP ${stepIdx + 1} / ${flow.steps.length}`;
+      document.getElementById("insp-proto").textContent = step.proto;
+      document.getElementById("insp-title").textContent = step.title;
+      document.getElementById("insp-desc").textContent = step.desc;
+      document.getElementById("insp-hop").textContent = step.hop;
+      document.getElementById("insp-code").textContent = step.code;
+      document.getElementById("insp-guarantee").textContent = flow.guarantee;
+      document.getElementById("step-pills").innerHTML = flow.steps.map((s, idx) => `<button onclick="setStep(${idx})" class="px-2.5 py-1 rounded-md text-xs border font-mono ${idx === stepIdx ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]'}">${idx + 1}</button>`).join("");
+    }
+    function selectFlow(f) { currentFlow = f; stepIdx = 0; ["local","promote","cloud"].forEach(id => document.getElementById("flow-"+id).className = id===f ? "px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]" : "px-3 py-1.5 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"); renderDiagram(); restartTimer(); }
+    function setStep(i) { const n = FLOWS[currentFlow].steps.length; stepIdx = (i + n) % n; renderDiagram(); }
+    function stepMove(d) { setStep(stepIdx + d); restartTimer(); }
+    function jumpToNode(id) { const f = FLOWS[currentFlow].steps.findIndex(s => s.nodes.includes(id)); if (f >= 0) { stepIdx = f; renderDiagram(); restartTimer(); } }
+    function togglePlay() { playing = !playing; document.getElementById("btn-play").textContent = playing ? "Pause" : "Play"; restartTimer(); }
+    function updateSpeed() { speedMs = Number(document.getElementById("speed-select").value); restartTimer(); }
+    function restartTimer() { if (timer) clearInterval(timer); if (playing) timer = setInterval(() => setStep(stepIdx + 1), speedMs); }
+    renderDiagram(); restartTimer();
+  </script>
+</body>
+</html>
