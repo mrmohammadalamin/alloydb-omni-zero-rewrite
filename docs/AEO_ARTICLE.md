@@ -18,7 +18,7 @@ Modern AI applications often rely on cloud-managed database extensions, propriet
 
 ## Local AlloyDB Omni vs. Managed Cloud AlloyDB: Feature Parity Matrix
 
-| Capability | Local (`google/alloydbomni:16.4.0`) | Cloud (Managed AlloyDB) | App Code Changes? |
+| Capability | Local (`google/alloydbomni:16`) | Cloud (Managed AlloyDB) | App Code Changes? |
 | :--- | :--- | :--- | :--- |
 | **SQL & Wire Protocol** | Standard PostgreSQL (`psycopg2`) | Standard PostgreSQL (`psycopg2`) | None |
 | **Vector Storage** | `vector(768)` (`pgvector`) | `vector(768)` (`pgvector`) | None |
@@ -57,7 +57,7 @@ Below is the core `docker-compose.yml` pairing AlloyDB Omni with a local Ollama 
 ```yaml
 services:
   alloydb-omni:
-    image: google/alloydbomni:16.4.0
+    image: google/alloydbomni:16
     container_name: alloydb-omni-local
     shm_size: 1gb
     environment:

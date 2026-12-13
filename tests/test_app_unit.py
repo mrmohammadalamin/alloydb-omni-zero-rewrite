@@ -26,7 +26,7 @@ class TestProjectStructureAndConfig(unittest.TestCase):
         compose = yaml.safe_load((ROOT_DIR / "docker-compose.yml").read_text(encoding="utf-8"))
         self.assertIn("services", compose)
         self.assertEqual(set(compose["services"].keys()), {"alloydb-omni", "ollama", "app"})
-        self.assertEqual(compose["services"]["alloydb-omni"]["image"], "google/alloydbomni:16.4.0")
+        self.assertEqual(compose["services"]["alloydb-omni"]["image"], "google/alloydbomni:16")
 
     def test_required_sql_files_present_and_consistent(self) -> None:
         sql_paths = [

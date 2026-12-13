@@ -1,6 +1,6 @@
 services:
   alloydb-omni:
-    image: google/alloydbomni:16.4.0
+    image: google/alloydbomni:16
     container_name: alloydb-omni-local
     restart: unless-stopped
     shm_size: 1gb

@@ -89,7 +89,7 @@ chmod +x scripts/setup_local.sh scripts/promote_to_cloud.sh
 ```
 
 This script:
-1. Launches `google/alloydbomni:16.4.0`, `ollama/ollama`, and the FastAPI app.
+1. Launches `google/alloydbomni:16`, `ollama/ollama`, and the FastAPI app.
 2. Enables `vector`, `alloydb_scann`, `google_ml_integration`, and `google_columnar_engine`.
 3. Pulls `nomic-embed-text` (768 dims) into Ollama—after this pull, **everything runs 100% offline**.
 4. Creates the schema, ScaNN vector index, local ML binding, and embeds the seed dataset.

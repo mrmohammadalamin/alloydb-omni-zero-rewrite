@@ -26,7 +26,7 @@ Every engineering team building AI-powered search on PostgreSQL hits the same fr
 - **Extension drift:** Vanilla `postgres:16` Docker containers do not include Google's `alloydb_scann` index, `google_columnar_engine`, or `google_ml_integration`.
 - **Vendor lock-in fears:** Teams worry that adopting cloud AI extensions locks their codebase into a single cloud runtime.
 
-**AlloyDB Omni** eliminates that gap. It packages AlloyDB's core PostgreSQL engine and extensions into a container (`google/alloydbomni:16.4.0`) that runs locally on your laptop—and even **100% offline**—while keeping full SQL and extension parity with managed **Google Cloud AlloyDB**.
+**AlloyDB Omni** eliminates that gap. It packages AlloyDB's core PostgreSQL engine and extensions into a container (`google/alloydbomni:16`) that runs locally on your laptop—and even **100% offline**—while keeping full SQL and extension parity with managed **Google Cloud AlloyDB**.
 
 ---
 
@@ -49,7 +49,7 @@ To make local-to-cloud promotion genuinely require **zero application or schema 
 ## Part 3: Step-by-Step Build Guide
 
 ### Step 1: Define the Local Stack (`docker-compose.yml`)
-Pair `google/alloydbomni:16.4.0` (`shm_size: 1gb`) with an `ollama/ollama` container and a standard FastAPI app:
+Pair `google/alloydbomni:16` (`shm_size: 1gb`) with an `ollama/ollama` container and a standard FastAPI app:
 - `alloydb-omni` exposes PostgreSQL on port `5432` and mounts `./db` read-only.
 - `ollama` serves `nomic-embed-text` locally on port `11434` (no internet needed after initial pull).
 - `app` connects via a single `DATABASE_URL` environment variable.
