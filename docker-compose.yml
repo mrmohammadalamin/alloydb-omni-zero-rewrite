@@ -19,6 +19,16 @@ services:
       timeout: 5s
       retries: 20
 
+  alloydb-ml-agent:
+    image: google/alloydbomni:16
+    container_name: alloydb-omni-ml-agent
+    restart: unless-stopped
+    network_mode: "service:alloydb-omni"
+    depends_on:
+      alloydb-omni:
+        condition: service_healthy
+    entrypoint: ["/usr/bin/ml_agent_omni.par", "--port=10000"]
+
   ollama:
     image: ollama/ollama:latest
     container_name: alloydb-local-ollama
