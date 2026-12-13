@@ -15,7 +15,7 @@ Before pasting into Medium:
    - **Image 1 (Hero):** Screenshot of the interactive Architecture & GCP Resource Mind Map (`architecture_mindmap.html`).
    - **Image 2 (Local Demo):** Screenshot of `http://localhost:8000` showing `Local AlloyDB Omni (Offline)` badge + `vector`, `alloydb_scann`, `google_ml_integration` pills.
    - **Image 3 (Cloud Demo):** Screenshot of the exact same app UI showing `Google Cloud AlloyDB (Managed)` badge + `verify_parity.py` terminal output.
-6. **Footer CTA:** Link to your GitHub repository and remind readers to tear down cloud demo clusters when finished.
+6. **Footer CTA:** Link to the GitHub repository (`https://github.com/mrmohammadalamin/alloydb-omni-zero-rewrite`) and the YouTube demo walkthrough (`https://youtu.be/S26EHwq1w9w`), and remind readers to tear down cloud demo clusters when finished.
 
 ---
 

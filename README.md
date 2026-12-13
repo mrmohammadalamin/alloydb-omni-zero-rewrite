@@ -10,7 +10,7 @@
 
 ## Demo Video & Interactive Diagrams
 
-* **Full Narrated Video Walkthrough (1080p MP4):** [Watch `demo/alloydb_sprint_demo_v2.mp4`](demo/alloydb_sprint_demo_v2.mp4)
+* **YouTube Demo Walkthrough:** [Watch the Full Demo on YouTube (`https://youtu.be/S26EHwq1w9w`)](https://youtu.be/S26EHwq1w9w) | [Local 1080p MP4 (`demo/alloydb_sprint_demo_v2.mp4`)](demo/alloydb_sprint_demo_v2.mp4)
 * **Interactive Animated Architecture Workflow:** [`docs/architecture_workflow_animated.html`](docs/architecture_workflow_animated.html) *(open in browser to animate packet-level SQL, `ml_agent_omni.par`, Ollama, promotion, and Vertex AI flows)*
 * **Interactive GCP Resource Mind Map & Cost Estimator:** [`docs/architecture_mindmap.html`](docs/architecture_mindmap.html)
 * **Companion Guides:** [Medium Step-by-Step Tutorial](docs/MEDIUM_ARTICLE.md) | [AEO Sprint Technical Article & FAQ](docs/AEO_ARTICLE.md)
