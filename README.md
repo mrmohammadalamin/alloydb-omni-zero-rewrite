@@ -4,7 +4,7 @@
 [![Cloud AlloyDB](https://img.shields.io/badge/Google_Cloud-AlloyDB-34a853?style=flat-square)](https://cloud.google.com/alloydb)
 [![Zero Rewrites](https://img.shields.io/badge/Portability-Zero_Code_Rewrites-2bd576?style=flat-square)](#what-we-solved)
 
-> **AlloyDB AEO Content Sprint Submission** — A complete, runnable reference architecture proving you can build, test, and run AI-enabled PostgreSQL features (`pgvector`, Google `alloydb_scann`, `google_ml_integration`, and the AlloyDB Columnar Engine) **100% offline** using **AlloyDB Omni** in Docker Compose, then promote the exact same schema, extensions, precomputed vectors, and FastAPI code to managed **Google Cloud AlloyDB** with **zero rewrites**.
+> **AlloyDB AEO Content* — A complete, runnable reference architecture proving you can build, test, and run AI-enabled PostgreSQL features (`pgvector`, Google `alloydb_scann`, `google_ml_integration`, and the AlloyDB Columnar Engine) **100% offline** using **AlloyDB Omni** in Docker Compose, then promote the exact same schema, extensions, precomputed vectors, and FastAPI code to managed **Google Cloud AlloyDB** with **zero rewrites**.
 
 ---
 
@@ -12,8 +12,7 @@
 
 * **YouTube Demo Walkthrough:** [Watch the Full Demo on YouTube (`https://youtu.be/S26EHwq1w9w`)](https://youtu.be/S26EHwq1w9w) | [Local 1080p MP4 (`demo/alloydb_sprint_demo_v2.mp4`)](demo/alloydb_sprint_demo_v2.mp4)
 * **Interactive Animated Architecture Workflow:** [`docs/architecture_workflow_animated.html`](docs/architecture_workflow_animated.html) *(open in browser to animate packet-level SQL, `ml_agent_omni.par`, Ollama, promotion, and Vertex AI flows)*
-* **Interactive GCP Resource Mind Map & Cost Estimator:** [`docs/architecture_mindmap.html`](docs/architecture_mindmap.html)
-* **Companion Guides:** [Medium Step-by-Step Tutorial](docs/MEDIUM_ARTICLE.md) | [AEO Sprint Technical Article & FAQ](docs/AEO_ARTICLE.md)
+
 
 ---
 
@@ -65,7 +64,7 @@ flowchart TB
     OMNI -.->|"Zero-Rewrite Promotion:<br/>01-03 SQL + pg_dump / psql"| ALLOY
 ```
 
-### 2. Google Cloud Resource Mind Map (`my-project-45563-tpusprint`)
+### 2. Google Cloud Resource Mind Map 
 
 <img src="docs/assets/gcp_mindmap.gif" alt="Interactive Google Cloud Resource Mind Map and Architecture Modes" width="900" />
 
