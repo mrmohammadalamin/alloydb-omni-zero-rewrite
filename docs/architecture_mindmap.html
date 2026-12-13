@@ -3,47 +3,207 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AlloyDB Portable AI Hub — Architecture & GCP Mind Map</title>
+  <title>AlloyDB Portable AI Hub — Interactive Architecture &amp; GCP Mind Map</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { background: #0b1020; color: #e8eefc; font-family: Inter, system-ui, sans-serif; }
-    .card { background: #131a2e; border: 1px solid #253052; }
+    :root {
+      --background: #0b1020;
+      --card: #131a2e;
+      --border: #253052;
+      --foreground: #e8eefc;
+      --muted-foreground: #98a6cc;
+      --primary: #4f8cff;
+      --primary-foreground: #ffffff;
+      --success: #2bd576;
+      --warning: #ffb020;
+      --chart-2: #38bdf8;
+      --chart-3: #a78bfa;
+      --chart-4: #f472b6;
+    }
+    .node-card { transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.2s ease; cursor: pointer; }
+    .node-card:hover { transform: translateY(-2px); }
+    .node-active { border-color: var(--primary) !important; box-shadow: 0 0 0 2px rgba(79, 140, 255, 0.35); }
+    .node-dim { opacity: 0.42; }
   </style>
 </head>
-<body class="p-6">
-  <div class="max-w-5xl mx-auto space-y-5">
-    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-[#253052] pb-4">
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-0 m-0 font-sans">
+  <div class="max-w-6xl mx-auto p-4 sm:p-6 space-y-5 min-w-0">
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
       <div>
-        <h1 class="text-xl font-bold">AlloyDB Omni &rarr; Google Cloud AlloyDB Architecture &amp; GCP Mind Map</h1>
-        <p class="text-sm text-[#98a6cc]">Project: <code class="text-[#9fc0ff]">my-project-45563-tpusprint</code> &bull; Zero-Rewrite Workflow</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight">AlloyDB Omni &rarr; Cloud AlloyDB Architecture &amp; GCP Mind Map</h1>
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] font-mono">my-project-45563-tpusprint</span>
+        </div>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">Click any Google Cloud or local container node to inspect ports, SQL contracts, IAM roles, and lifecycle commands.</p>
       </div>
-      <span class="text-xs px-3 py-1 rounded-full bg-[#192442] border border-[#2f4275] text-[#9fc0ff]">Local Offline &harr; Cloud AlloyDB</span>
-    </div>
+      <div class="flex items-center gap-1.5 bg-[var(--card)] p-1 rounded-lg border border-[var(--border)]">
+        <button id="tab-mindmap" onclick="setTab('mindmap')" class="px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">GCP Resource Mind Map</button>
+        <button id="tab-arch" onclick="setTab('arch')" class="px-3 py-1.5 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Architecture Flow</button>
+      </div>
+    </header>
 
-    <div class="grid md:grid-cols-2 gap-4">
-      <div class="card rounded-xl p-4 space-y-2">
-        <h2 class="font-semibold text-sm text-[#84f2b3]">1. Local Offline Stack (Docker Compose)</h2>
-        <ul class="text-xs text-[#c7d3f5] space-y-1 list-disc pl-4">
-          <li><strong>AlloyDB Omni:</strong> <code>google/alloydbomni:16</code> (<code>vector</code>, <code>alloydb_scann</code>, <code>google_ml_integration</code>, <code>google_columnar_engine</code>)</li>
-          <li><strong>Ollama:</strong> <code>nomic-embed-text</code> (768 dimensions, 100% offline)</li>
-          <li><strong>App:</strong> FastAPI + pure <code>psycopg2</code> on <code>:8000</code></li>
-        </ul>
+    <section id="panel-mindmap" class="space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+        <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 overflow-x-auto">
+          <svg id="mindmap-svg" viewBox="0 0 760 460" class="w-full min-w-[640px] h-auto select-none"></svg>
+        </div>
+        <aside class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">GCP Mind Map Node</div>
+          <h2 id="mm-title" class="text-base font-semibold">Project: my-project-45563-tpusprint</h2>
+          <p id="mm-desc" class="text-xs text-[var(--muted-foreground)] leading-relaxed">Click any node in the Google Cloud mind map to inspect its resource configuration, IAM binding, and lifecycle command.</p>
+          <div>
+            <div class="text-xs font-medium mb-1">CLI / Resource Spec</div>
+            <pre id="mm-code" class="text-xs p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] overflow-x-auto font-mono whitespace-pre-wrap">gcloud config set project my-project-45563-tpusprint</pre>
+          </div>
+        </aside>
       </div>
-      <div class="card rounded-xl p-4 space-y-2">
-        <h2 class="font-semibold text-sm text-[#9fc0ff]">2. Managed Cloud Stack (my-project-45563-tpusprint)</h2>
-        <ul class="text-xs text-[#c7d3f5] space-y-1 list-disc pl-4">
-          <li><strong>VPC PSA Peering:</strong> <code>default</code> network + <code>/16</code> peering range</li>
-          <li><strong>Cloud AlloyDB (Zonal):</strong> 2 vCPU, 16 GB RAM (~$0.315/hr)</li>
-          <li><strong>Vertex AI:</strong> <code>text-embedding-004</code> (768 dimensions via IAM)</li>
-          <li><strong>Auth Proxy + GCE Runner:</strong> <code>e2-standard-2</code> (~$0.07/hr)</li>
-        </ul>
-      </div>
-    </div>
+    </section>
 
-    <div class="card rounded-xl p-4">
-      <h2 class="font-semibold text-sm mb-2">3. Zero-Rewrite Promotion Contract</h2>
-      <p class="text-xs text-[#c7d3f5]">Both environments expose <code>public.generate_embedding(TEXT) RETURNS vector(768)</code>. Only <code>db/env/bootstrap_local.sql</code> vs <code>bootstrap_cloud.sql</code> and <code>DATABASE_URL</code> change.</p>
-    </div>
+    <section id="panel-arch" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <span class="text-xs font-medium text-[var(--muted-foreground)]">Highlight Execution Mode:</span>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setMode('local')" id="mode-local" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">1. Local Offline (Docker)</button>
+          <button onclick="setMode('promote')" id="mode-promote" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium">2. Zero-Rewrite Promotion</button>
+          <button onclick="setMode('cloud')" id="mode-cloud" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium">3. Cloud AlloyDB + Vertex AI</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+        <div class="lg:col-span-2 space-y-4">
+          <div id="node-app" onclick="selectNode('app')" class="node-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex items-center justify-between">
+            <div>
+              <div class="text-sm font-semibold">FastAPI App + Pure psycopg2 + Demo UI</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Zero GCP SDKs &bull; Switches target via <span class="font-mono">DATABASE_URL</span> only</div>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono">:8000</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div id="zone-local" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Local / Offline Docker Compose</span>
+                <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--success)]">Offline Stack</span>
+              </div>
+              <div id="node-omni" onclick="selectNode('omni')" class="node-card bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
+                <div class="text-xs font-semibold">AlloyDB Omni Container + ml_agent_omni.par</div>
+                <div class="text-xs text-[var(--muted-foreground)]">google/alloydbomni:16 &bull; ScaNN + Columnar</div>
+              </div>
+              <div id="node-ollama" onclick="selectNode('ollama')" class="node-card bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
+                <div class="text-xs font-semibold">Ollama Local Model Server</div>
+                <div class="text-xs text-[var(--muted-foreground)]">nomic-embed-text (768-dim offline)</div>
+              </div>
+            </div>
+            <div id="zone-cloud" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Google Cloud (us-central1)</span>
+                <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--primary)]">Managed GCP</span>
+              </div>
+              <div id="node-proxy" onclick="selectNode('proxy')" class="node-card bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
+                <div class="text-xs font-semibold">AlloyDB Auth Proxy + VPC PSA</div>
+                <div class="text-xs text-[var(--muted-foreground)]">IAM-authenticated TLS (10.41.110.2:5432)</div>
+              </div>
+              <div id="node-alloydb" onclick="selectNode('alloydb')" class="node-card bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
+                <div class="text-xs font-semibold">Managed AlloyDB Cluster (PG 16)</div>
+                <div class="text-xs text-[var(--muted-foreground)]">2 vCPU Zonal &bull; ScaNN + Columnar</div>
+              </div>
+              <div id="node-vertex" onclick="selectNode('vertex')" class="node-card bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
+                <div class="text-xs font-semibold">Vertex AI (text-embedding-004)</div>
+                <div class="text-xs text-[var(--muted-foreground)]">768-dim managed embeddings via IAM</div>
+              </div>
+            </div>
+          </div>
+          <div id="node-promote" onclick="selectNode('promote')" class="node-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold">Promotion Bridge: pg_dump + psql + verify_parity.py</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Migrates schema, ScaNN index, and precomputed vector(768) rows</div>
+            </div>
+            <span class="text-xs font-mono text-[var(--primary)]">0 SQL Rewrites</span>
+          </div>
+        </div>
+        <aside class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Component Inspector</div>
+          <h2 id="insp-title" class="text-base font-semibold">FastAPI App + Pure psycopg2</h2>
+          <p id="insp-desc" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+          <pre id="insp-code" class="text-xs p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] overflow-x-auto font-mono whitespace-pre-wrap"></pre>
+        </aside>
+      </div>
+    </section>
   </div>
+
+  <script>
+    const DETAILS = {
+      app: { title: "FastAPI App + Pure psycopg2", desc: "Runs identically against AlloyDB Omni and Cloud AlloyDB with zero cloud SDK dependencies.", code: "DATABASE_URL=postgresql://postgres:***@127.0.0.1:5432/knowledge_hub" },
+      omni: { title: "AlloyDB Omni (google/alloydbomni:16)", desc: "Container-native AlloyDB with vector, alloydb_scann, google_ml_integration, and ml_agent_omni.par.", code: "CREATE INDEX idx_knowledge_articles_scann\n  ON knowledge_articles USING scann (embedding cosine) WITH (mode = 'AUTO');" },
+      ollama: { title: "Ollama Local Model Server", desc: "Serves nomic-embed-text (768 dimensions) offline inside Docker Compose.", code: "docker exec alloydb-local-ollama ollama pull nomic-embed-text" },
+      proxy: { title: "AlloyDB Auth Proxy + VPC PSA", desc: "Private Services Access peering + IAM TLS connectivity without public DB IPs.", code: "gcloud services vpc-peerings connect --service=servicenetworking.googleapis.com --ranges=alloydb-psa-range" },
+      alloydb: { title: "Managed Cloud AlloyDB (PG 16 Zonal)", desc: "Managed cluster with ScaNN and Columnar Engine enabled via instance flags.", code: "gcloud alloydb instances create alloydb-sprint-primary --cluster=alloydb-sprint-demo --region=us-central1 --cpu-count=2 --availability-type=ZONAL" },
+      vertex: { title: "Vertex AI (text-embedding-004)", desc: "768-dim managed embeddings invoked directly inside SQL over IAM.", code: "SELECT google_ml.embedding('text-embedding-004', input_text)::vector(768);" },
+      promote: { title: "Zero-Rewrite Promotion Bridge", desc: "Applies identical 01–03 SQL scripts and migrates precomputed vectors with pg_dump.", code: ".\\scripts\\promote_to_cloud.ps1 -CloudDatabaseUrl \"postgresql://...\"" }
+    };
+    function selectNode(id) {
+      document.querySelectorAll('.node-card').forEach(el => el.classList.remove('node-active'));
+      const card = document.getElementById('node-' + id);
+      if (card) card.classList.add('node-active');
+      document.getElementById('insp-title').textContent = DETAILS[id].title;
+      document.getElementById('insp-desc').textContent = DETAILS[id].desc;
+      document.getElementById('insp-code').textContent = DETAILS[id].code;
+    }
+    function setMode(mode) {
+      ['local','promote','cloud'].forEach(m => {
+        document.getElementById('mode-' + m).className = m === mode
+          ? 'text-xs px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+          : 'text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium';
+      });
+      document.getElementById('zone-local').classList.toggle('node-dim', mode === 'cloud');
+      document.getElementById('zone-cloud').classList.toggle('node-dim', mode === 'local');
+      document.getElementById('node-promote').classList.toggle('node-dim', mode === 'local');
+      selectNode(mode === 'local' ? 'omni' : mode === 'promote' ? 'promote' : 'alloydb');
+    }
+    function setTab(tab) {
+      ['mindmap','arch'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('tab-' + t).className = t === tab
+          ? 'px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'px-3 py-1.5 rounded-md text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+      });
+      if (tab === 'mindmap') renderMindMap();
+    }
+    const MM_NODES = [
+      { id: 'root', x: 110, y: 230, w: 185, label: 'GCP Project', sub: 'my-project-45563-tpusprint', color: 'var(--primary)', desc: 'Central Google Cloud project hosting the AlloyDB cluster, VPC peering, IAM bindings, and GCE runner VM.', code: 'gcloud config set project my-project-45563-tpusprint' },
+      { id: 'net', x: 375, y: 70, w: 185, label: 'VPC & PSA Peering', sub: 'default + /16 range', color: 'var(--chart-3)', desc: 'Private Services Access peering connects the default VPC to servicenetworking.googleapis.com.', code: 'gcloud services vpc-peerings connect --service=servicenetworking.googleapis.com --ranges=alloydb-psa-range' },
+      { id: 'db', x: 375, y: 175, w: 185, label: 'Cloud AlloyDB', sub: '2 vCPU Zonal (PG 16)', color: 'var(--primary)', desc: 'Managed PostgreSQL 16 cluster with ScaNN and Columnar Engine enabled.', code: 'gcloud alloydb clusters create alloydb-sprint-demo --region=us-central1' },
+      { id: 'ai', x: 375, y: 280, w: 185, label: 'Vertex AI + IAM', sub: 'roles/aiplatform.user', color: 'var(--chart-4)', desc: 'Grants the AlloyDB Service Agent permission to call text-embedding-004 (768 dims) from SQL.', code: 'gcloud services enable aiplatform.googleapis.com' },
+      { id: 'vm', x: 375, y: 385, w: 185, label: 'GCE Runner VM', sub: 'e2-standard-2 (Debian 12)', color: 'var(--chart-2)', desc: 'Runs Docker Compose AlloyDB Omni + Ollama side-by-side with Cloud AlloyDB.', code: 'gcloud compute instances create alloydb-omni-runner --machine-type=e2-standard-2' },
+      { id: 'ext', x: 640, y: 140, w: 165, label: 'Extensions & Flags', sub: 'scann + columnar', color: 'var(--success)', desc: 'Identical extensions: vector, alloydb_scann, google_ml_integration, google_columnar_engine.', code: '--database-flags="google_columnar_engine.enabled=on"' },
+      { id: 'del', x: 640, y: 310, w: 165, label: 'Clean Teardown', sub: 'scripts/cleanup_gcp.ps1', color: 'var(--warning)', desc: 'Deletes the GCE VM, firewall rule, and AlloyDB cluster cleanly after demo recording.', code: '.\\scripts\\cleanup_gcp.ps1' }
+    ];
+    const MM_EDGES = [['root','net'],['root','db'],['root','ai'],['root','vm'],['db','ext'],['db','del'],['vm','del']];
+    let selectedMM = 'root';
+    function renderMindMap() {
+      const svg = document.getElementById('mindmap-svg');
+      const byId = Object.fromEntries(MM_NODES.map(n => [n.id, n]));
+      let html = '';
+      MM_EDGES.forEach(([a, b]) => {
+        const n1 = byId[a], n2 = byId[b], mx = (n1.x + n2.x) / 2;
+        const active = (selectedMM === a || selectedMM === b);
+        html += `<path d="M ${n1.x + n1.w/2} ${n1.y} C ${mx} ${n1.y}, ${mx} ${n2.y}, ${n2.x - n2.w/2} ${n2.y}" fill="none" stroke="${active ? 'var(--primary)' : 'var(--border)'}" stroke-width="${active ? 2.5 : 1.6}" />`;
+      });
+      MM_NODES.forEach(n => {
+        const rx = n.x - n.w / 2, ry = n.y - 26, isSel = selectedMM === n.id;
+        html += `<g style="cursor:pointer" onclick="selectMM('${n.id}')"><rect x="${rx}" y="${ry}" width="${n.w}" height="52" rx="10" fill="var(--background)" stroke="${isSel ? 'var(--primary)' : n.color}" stroke-width="${isSel ? 2.8 : 1.5}" /><text x="${n.x}" y="${n.y - 4}" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">${n.label}</text><text x="${n.x}" y="${n.y + 13}" text-anchor="middle" fill="var(--muted-foreground)" font-size="11">${n.sub}</text></g>`;
+      });
+      svg.innerHTML = html;
+    }
+    function selectMM(id) {
+      selectedMM = id;
+      const n = MM_NODES.find(x => x.id === id);
+      if (!n) return;
+      document.getElementById('mm-title').textContent = n.label + ' (' + n.sub + ')';
+      document.getElementById('mm-desc').textContent = n.desc;
+      document.getElementById('mm-code').textContent = n.code;
+      renderMindMap();
+    }
+    renderMindMap();
+    selectNode('app');
+  </script>
 </body>
 </html>

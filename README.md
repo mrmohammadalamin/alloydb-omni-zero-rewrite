@@ -35,7 +35,10 @@
 
 ## Architecture & Mind Map
 
-### 1. End-to-End Runtime Architecture
+### 1. Live Animated Technical Architecture Workflow
+*Traces packet-level execution across Local Offline AlloyDB Omni (`ml_agent_omni.par` + Ollama), Zero-Rewrite Cloud Promotion, and Managed Cloud AlloyDB (`Vertex AI text-embedding-004`):*
+
+<img src="docs/assets/architecture_workflow.gif" alt="Animated Technical Solution Architecture Workflow" width="900" />
 
 ```mermaid
 flowchart TB
@@ -63,6 +66,8 @@ flowchart TB
 ```
 
 ### 2. Google Cloud Resource Mind Map (`my-project-45563-tpusprint`)
+
+<img src="docs/assets/gcp_mindmap.gif" alt="Interactive Google Cloud Resource Mind Map and Architecture Modes" width="900" />
 
 ```mermaid
 mindmap
